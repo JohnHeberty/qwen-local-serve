@@ -85,7 +85,7 @@ logs:
 install-service:
 	$(SUDO) install -m 644 "$(SERVICE_UNIT)" "$(SERVICE_DEST)"
 	@$(SUDO) systemctl daemon-reload
-	@$(SUDO) systemctl enable $(SERVICE_NAME)
+	# Sem enable de propósito: qwen38-27b (habilitado no boot) tem Conflicts= com este; ligue-o à mão com `make start`.
 	@echo "✓ Unit '$(SERVICE_NAME)' instalado em $(SERVICE_DEST)"
 	@echo "  (substitui o symlink quebrado — unit versionado em $(SERVICE_UNIT))"
 	@echo "  Inicie com: make start   |   Estado: make status"
