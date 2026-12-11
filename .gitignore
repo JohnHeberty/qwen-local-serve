@@ -69,3 +69,6 @@ models/
 engines/
 *.safetensors
 *.gguf
+
+# Estado runtime do vllm-playground (muda a cada start; era o que sujava o worktree)
+data/vllm-playground/instances.json
