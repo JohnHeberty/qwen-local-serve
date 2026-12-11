@@ -1,0 +1,65 @@
+# Credenciais — nunca versionar
+.env
+.env.local
+
+# Modelos (dezenas de GB)
+data/models/
+data/models-vllm/
+
+# Ambientes Python
+.venv/
+.venv-vllm/
+
+# Arquivo morto
+old/
+
+# Pesados dentro de arquived/ (padroes ancorados: data/models/ nao casa abaixo de subdirs)
+/arquived/data/models/
+/arquived/data/logs/
+/arquived/data/pdf_pages/
+/arquived/data/temp/
+/arquived/data/capture/
+
+# Backup de .env com credenciais
+env.bk
+
+# Clone vLLM (repo externo com .git proprio; venv e modelos somam dezenas de GB)
+qwen38-27b-rtx3090/
+
+# gpu-unlock (Zagitta) — clone externo só para estudo do unlock BF16/FP16 das Ampere
+gpu-unlock/
+
+# Logs e temporários
+data/logs/
+data/temp/
+data/capture/
+
+# Log do plugin flowdeck (opencode)
+.opencode/flowdeck.log
+
+# Dados gerados
+data/pdf_pages/
+
+# vLLM Playground (instances.json é versionado como seed; métricas são runtime)
+data/vllm-playground/metrics-history.jsonl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+
+# Kit de teste do LoRA (lora/): pesos baixados e instalação do OpenCode 2.x não são versionados
+lora/adapters/
+lora/opencode2/node_modules/
+lora/.venv-tools/
+lora/results/
+lora/logs/

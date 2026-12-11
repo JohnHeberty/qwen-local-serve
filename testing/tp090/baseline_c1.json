@@ -1,0 +1,20 @@
+{
+  "label": "baseline_c1",
+  "concurrency": 1,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 30.481,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 30.192,
+      "wall_s": 30.48,
+      "completion_tokens": 21,
+      "prompt_tokens": 28523,
+      "text_chars": 95,
+      "decode_tok_s": 72.94
+    }
+  ],
+  "aggregate_completion_tokens": 21,
+  "aggregate_tok_s": 0.69
+}

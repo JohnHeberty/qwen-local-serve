@@ -1,0 +1,29 @@
+{
+  "label": "baseline_c2",
+  "concurrency": 2,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 34.111,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 33.371,
+      "wall_s": 34.111,
+      "completion_tokens": 21,
+      "prompt_tokens": 28523,
+      "text_chars": 95,
+      "decode_tok_s": 28.4
+    },
+    {
+      "ok": true,
+      "ttft_s": 33.779,
+      "wall_s": 34.063,
+      "completion_tokens": 20,
+      "prompt_tokens": 28514,
+      "text_chars": 100,
+      "decode_tok_s": 70.43
+    }
+  ],
+  "aggregate_completion_tokens": 41,
+  "aggregate_tok_s": 1.2
+}

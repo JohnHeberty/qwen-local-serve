@@ -1,0 +1,11 @@
+[21:44:05] === baseline (production TP=2 + DFlash2) ===
+[21:45:16] === stopping production ===
+[21:45:18] starting PP test: SPEC=off MAX_LEN=142080 GPU_UTIL=0.90 MAX_SEQS=4 partition=48,16
+[21:45:18] test server pid=27037, log=/root/qwen3/testing/pp48-16/server.log
+[21:48:04] PP test healthy
+[21:48:04] === PP warmup ===
+[21:48:06] === PP load: sampling GPU every 1s ===
+[21:48:52] === stopping PP test ===
+[21:48:54] restoring production...
+[21:50:13] production healthy again on 18020
+[21:50:13] === done; see /root/qwen3/testing/pp48-16 ===

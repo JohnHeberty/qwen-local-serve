@@ -1,0 +1,20 @@
+{
+  "label": "tp_warmup",
+  "concurrency": 1,
+  "prompt_chars": 2000,
+  "max_tokens": 32,
+  "wall_s": 1.915,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 1.716,
+      "wall_s": 1.915,
+      "completion_tokens": 23,
+      "prompt_tokens": 1463,
+      "text_chars": 104,
+      "decode_tok_s": 115.85
+    }
+  ],
+  "aggregate_completion_tokens": 23,
+  "aggregate_tok_s": 12.01
+}

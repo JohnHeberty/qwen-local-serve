@@ -1,0 +1,11 @@
+[21:51:39] === baseline (TP=2 + DFlash2, GPU_UTIL=0.65) ===
+[21:52:44] === stopping production ===
+[21:52:45] starting TP=2 test: SPEC=dflash2 GPU_UTIL=0.90 MAX_LEN=142080 MAX_SEQS=default
+[21:52:45] test server pid=34926, log=/root/qwen3/testing/tp090/server.log
+[21:54:05] TP=2 @0.90 healthy
+[21:54:05] === warmup ===
+[21:54:07] === load with GPU sampling ===
+[21:55:14] === stopping TP test ===
+[21:55:16] restoring production...
+[21:56:40] production healthy again on 18020
+[21:56:40] === done ===

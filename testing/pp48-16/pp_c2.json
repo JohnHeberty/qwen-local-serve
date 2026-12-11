@@ -1,0 +1,27 @@
+{
+  "label": "pp_c2",
+  "concurrency": 2,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 23.839,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 23.211,
+      "wall_s": 23.838,
+      "completion_tokens": 139,
+      "text_chars": 132,
+      "decode_tok_s": 221.37
+    },
+    {
+      "ok": true,
+      "ttft_s": 22.716,
+      "wall_s": 23.332,
+      "completion_tokens": 117,
+      "text_chars": 96,
+      "decode_tok_s": 189.87
+    }
+  ],
+  "aggregate_completion_tokens": 256,
+  "aggregate_tok_s": 10.74
+}

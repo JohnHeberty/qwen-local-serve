@@ -1,0 +1,150 @@
+[21:44:05] === baseline (production TP=2 + DFlash2) ===
+### baseline idle 2026-12-04T21:44:05-03:00
+0, 48, 20.09, 350.00, 210, 0, 17674, 64
+1, 62, 22.36, 180.00, 210, 0, 17674, 57
+{
+  "label": "baseline_c1",
+  "concurrency": 1,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 34.47,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 34.215,
+      "wall_s": 34.47,
+      "completion_tokens": 132,
+      "text_chars": 132,
+      "decode_tok_s": 519.1
+    }
+  ],
+  "aggregate_completion_tokens": 132,
+  "aggregate_tok_s": 3.83
+}
+{
+  "label": "baseline_c2",
+  "concurrency": 2,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 36.122,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 35.12,
+      "wall_s": 35.449,
+      "completion_tokens": 132,
+      "text_chars": 132,
+      "decode_tok_s": 401.78
+    },
+    {
+      "ok": true,
+      "ttft_s": 35.974,
+      "wall_s": 36.121,
+      "completion_tokens": 117,
+      "text_chars": 96,
+      "decode_tok_s": 793.38
+    }
+  ],
+  "aggregate_completion_tokens": 249,
+  "aggregate_tok_s": 6.89
+}
+[21:45:16] === stopping production ===
+[21:45:18] starting PP test: SPEC=off MAX_LEN=142080 GPU_UTIL=0.90 MAX_SEQS=4 partition=48,16
+[21:45:18] test server pid=27037, log=/root/qwen3/testing/pp48-16/server.log
+[21:48:04] PP test healthy
+### pp boot markers
+(Worker_PP0 pid=27491) INFO 12-04 21:46:08 [interface.py:1125] Setting attention block size to 400 tokens to ensure that attention page size is >= mamba page size.
+(Worker_PP0 pid=27491) INFO 12-04 21:46:08 [interface.py:1149] Padding mamba page size by 0.25% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_PP1 pid=27492) INFO 12-04 21:46:09 [monitor.py:40] [backbone] Starting torch.compile
+(Worker_PP0 pid=27491) INFO 12-04 21:46:09 [monitor.py:40] [backbone] Starting torch.compile
+(Worker_PP1 pid=27492) INFO 12-04 21:46:12 [backends.py:1125] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/d362617b9b/rank_1_0/backbone for vLLM's torch.compile
+(Worker_PP1 pid=27492) INFO 12-04 21:46:12 [backends.py:1187] [backbone] Dynamo bytecode transform time: 2.71 s
+(Worker_PP0 pid=27491) INFO 12-04 21:46:18 [backends.py:1125] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/91c1120217/rank_0_0/backbone for vLLM's torch.compile
+(Worker_PP0 pid=27491) INFO 12-04 21:46:18 [backends.py:1187] [backbone] Dynamo bytecode transform time: 8.46 s
+(Worker_PP1 pid=27492) INFO 12-04 21:46:23 [backends.py:417] [backbone] Compiling a graph for compile range (1, 2048) takes 9.70 s
+(Worker_PP1 pid=27492) INFO 12-04 21:46:25 [backends.py:948] collected artifacts: 17 entries, 8 artifacts, 9600982 bytes total
+(Worker_PP1 pid=27492) INFO 12-04 21:46:25 [decorators.py:752] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/76233f83b693ae7a8c1ea7a952b3143143a23e62dc9e566e8cd5d8a5decdc646/rank_1_0/model
+(Worker_PP1 pid=27492) INFO 12-04 21:46:25 [monitor.py:62] [backbone] torch.compile took 15.96 s in total
+(Worker_PP0 pid=27491) INFO 12-04 21:46:35 [backends.py:417] [backbone] Compiling a graph for compile range (1, 2048) takes 15.63 s
+(Worker_PP0 pid=27491) INFO 12-04 21:46:40 [backends.py:948] collected artifacts: 49 entries, 16 artifacts, 18402071 bytes total
+(Worker_PP0 pid=27491) INFO 12-04 21:46:40 [decorators.py:752] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/76233f83b693ae7a8c1ea7a952b3143143a23e62dc9e566e8cd5d8a5decdc646/rank_0_0/model
+(Worker_PP0 pid=27491) INFO 12-04 21:46:40 [monitor.py:62] [backbone] torch.compile took 30.64 s in total
+(Worker_PP1 pid=27492) INFO 12-04 21:47:27 [monitor.py:91] [backbone] Initial profiling/warmup run took 61.58 s
+(Worker_PP0 pid=27491) INFO 12-04 21:47:39 [monitor.py:91] [backbone] Initial profiling/warmup run took 58.55 s
+(Worker_PP1 pid=27492) INFO 12-04 21:47:40 [model_runner.py:1176] Graph capturing finished in 4 secs, took 0.98 GiB (driver free-memory delta 1.01 GiB)
+(Worker_PP1 pid=27492) INFO 12-04 21:47:40 [gpu_worker.py:808] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8581 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9419. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [model_runner.py:1176] Graph capturing finished in 5 secs, took 0.98 GiB (driver free-memory delta 1.05 GiB)
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [gpu_worker.py:793] Available KV cache memory: 9.75 GiB
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [gpu_worker.py:808] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8581 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9419. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=27343) INFO 12-04 21:47:48 [kv_cache_utils.py:1150] GPU KV cache size: 205,012 tokens, Maximum concurrency for 142,080 tokens per request: 1.44x
+(Worker_PP1 pid=27492) INFO 12-04 21:47:48 [kernel_warmup.py:237] JIT kernel warmup starting.
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [kernel_warmup.py:237] JIT kernel warmup starting.
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [kernel_warmup.py:250] JIT kernel warmup finished in 0.00s.
+(Worker_PP0 pid=27491) INFO 12-04 21:47:48 [qwen_triton_warmup.py:370] Warming up Qwen GDN Triton kernels for model_type=qwen3_5_text.
+(Worker_PP0 pid=27491) INFO 12-04 21:47:49 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_PP1 pid=27492) INFO 12-04 21:47:55 [kernel_warmup.py:250] JIT kernel warmup finished in 6.88s.
+(Worker_PP1 pid=27492) INFO 12-04 21:47:55 [qwen_triton_warmup.py:370] Warming up Qwen GDN Triton kernels for model_type=qwen3_5_text.
+(Worker_PP1 pid=27492) INFO 12-04 21:47:56 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/7 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▍        | 1/7 [00:00<00:00,  7.14it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▊       | 2/7 [00:00<00:00,  7.05it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 3/7 [00:00<00:00,  7.05it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 4/7 [00:00<00:00,  7.55it/s](Worker_PP1 pid=27492) INFO 12-04 21:47:59 [model_runner.py:1176] Graph capturing finished in 1 secs, took 0.05 GiB (driver free-memory delta 0.05 GiB)
+(Worker_PP1 pid=27492) INFO 12-04 21:47:59 [gpu_worker.py:1024] CUDA graph pool memory: 0.05 GiB (actual), 0.99 GiB (estimated), difference: 0.94 GiB (2004.2%).
+(Worker_PP1 pid=27492) INFO 12-04 21:47:59 [gpu_worker.py:1087] Free memory on device (23.11/23.56 GiB) on startup. Desired GPU memory utilization is (0.9, 21.2 GiB). Actual usage is 5.55 GiB for consumed memory (weights + non-torch), 1.34 GiB for peak activation, and 0.05 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=15163081933` (14.12 GiB) to fit into requested memory, or `--kv-cache-memory=17207064576` (16.03 GiB) to fully utilize gpu memory. Current kv cache memory in use is 14.32 GiB.
+(Worker_PP0 pid=27491) INFO 12-04 21:48:00 [model_runner.py:1176] Graph capturing finished in 2 secs, took 0.05 GiB (driver free-memory delta 0.05 GiB)
+(Worker_PP0 pid=27491) INFO 12-04 21:48:00 [gpu_worker.py:1024] CUDA graph pool memory: 0.05 GiB (actual), 0.99 GiB (estimated), difference: 0.94 GiB (2008.3%).
+(Worker_PP0 pid=27491) INFO 12-04 21:48:00 [gpu_worker.py:1087] Free memory on device (23.11/23.56 GiB) on startup. Desired GPU memory utilization is (0.9, 21.2 GiB). Actual usage is 10.12 GiB for consumed memory (weights + non-torch), 1.34 GiB for peak activation, and 0.05 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=10257633690` (9.55 GiB) to fit into requested memory, or `--kv-cache-memory=12301826048` (11.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 9.75 GiB.
+(Worker_PP1 pid=27492) INFO 12-04 21:48:00 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_PP0 pid=27491) INFO 12-04 21:48:00 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+### pp idle 2026-12-04T21:48:04-03:00
+0, 61, 114.11, 350.00, 1725, 0, 21972, 77
+1, 77, 127.44, 180.00, 1695, 0, 10580, 69
+[21:48:04] === PP warmup ===
+[21:48:06] === PP load: sampling GPU every 1s ===
+{
+  "label": "pp_c1",
+  "concurrency": 1,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 21.141,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 20.584,
+      "wall_s": 21.141,
+      "completion_tokens": 132,
+      "text_chars": 132,
+      "decode_tok_s": 237.08
+    }
+  ],
+  "aggregate_completion_tokens": 132,
+  "aggregate_tok_s": 6.24
+}
+{
+  "label": "pp_c2",
+  "concurrency": 2,
+  "prompt_chars": 40000,
+  "max_tokens": 256,
+  "wall_s": 23.839,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": 23.211,
+      "wall_s": 23.838,
+      "completion_tokens": 139,
+      "text_chars": 132,
+      "decode_tok_s": 221.37
+    },
+    {
+      "ok": true,
+      "ttft_s": 22.716,
+      "wall_s": 23.332,
+      "completion_tokens": 117,
+      "text_chars": 96,
+      "decode_tok_s": 189.87
+    }
+  ],
+  "aggregate_completion_tokens": 256,
+  "aggregate_tok_s": 10.74
+}
+[21:48:52] === stopping PP test ===
+[21:48:54] restoring production...
+[21:50:13] production healthy again on 18020
+[21:50:13] === done; see /root/qwen3/testing/pp48-16 ===

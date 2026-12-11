@@ -1,0 +1,19 @@
+{
+  "label": "pp_warmup",
+  "concurrency": 1,
+  "prompt_chars": 2000,
+  "max_tokens": 32,
+  "wall_s": 1.914,
+  "requests": [
+    {
+      "ok": true,
+      "ttft_s": null,
+      "wall_s": 1.914,
+      "completion_tokens": 32,
+      "text_chars": 0,
+      "decode_tok_s": null
+    }
+  ],
+  "aggregate_completion_tokens": 32,
+  "aggregate_tok_s": 16.72
+}
