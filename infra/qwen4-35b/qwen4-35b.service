@@ -1,0 +1,24 @@
+[Unit]
+Description=vLLM Qwen4-35B-A3B MTP (HyperQwen, 1x RTX 3090, porta 18020)
+After=network-online.target
+Wants=network-online.target
+# Mesma porta e mesma GPU do 3.8: iniciar um para o outro.
+Conflicts=qwen38-27b.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/qwen4-35b
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 24); do used=$(/usr/bin/nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader,nounits); [ "$used" -lt 1000 ] && exit 0; sleep 5; done; exit 1'
+ExecStart=/bin/bash /root/qwen4-35b/scripts/start_qwen4.sh
+EnvironmentFile=/root/qwen4-35b/.env
+Restart=always
+RestartSec=20
+TimeoutStartSec=900
+TimeoutStopSec=45
+OOMPolicy=continue
+StandardOutput=append:/root/qwen4-35b/data/logs/qwen4-35b.log
+StandardError=append:/root/qwen4-35b/data/logs/qwen4-35b.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+model_list:
+  - model_name: qwen4
+    litellm_params:
+      model: openai/qwen4
+      api_base: http://localhost:18020/v1
+      api_key: "vllm-local"
+      max_tokens: 32000
+    model_info:
+      # Qwen4-35B-A3B MTP (vLLM 0.35, 1x RTX 3090, max_model_len 142080),
+      # sem visão (--language-model-only).
+      # O servidor já aplica presence_penalty 1.0, teto de thinking e alarme de
+      # repetição por default; o loop-guard abaixo só pega tool_calls.
+      mode: chat
+      context_window: 132000
+      max_input_tokens: 120000
+      max_output_tokens: 32000
+      supports_function_calling: true
+      supports_tool_choice: true
+      supports_vision: false
+
+litellm_settings:
+  drop_params: true
+  modify_params: false
+
+guardrails:
+  - guardrail_name: "loop-guard"
+    litellm_params:
+      guardrail: loop_guard.LoopGuard
+      mode: "post_call"
+      default_on: true
