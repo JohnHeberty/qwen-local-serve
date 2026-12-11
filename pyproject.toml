@@ -1,11 +1,24 @@
 [project]
 name = "qwen-local-serve"
 version = "0.1.0"
-description = "Servir Qwen localmente via vLLM (API OpenAI-compatível)"
+description = "Workspace de código para servir Qwen localmente (vLLM, TP=2, 2x RTX 3090)"
 readme = "README.md"
-requires-python = ">=3.11"
-dependencies = []
+requires-python = ">=3.12"
+authors = [
+    { name = "John Heberty", email = "john.7heberty@gmail.com" }
+]
+dependencies = [
+    "shared",
+]
 
-[build-system]
-requires = ["uv>=0.4.0"]
-build-backend = "uv.build"
+[tool.uv.workspace]
+members = [
+    "src/qwen38-27b",
+    "src/qwen4-35b",
+    "src/shared",
+]
+
+[tool.uv.sources]
+qwen38-27b = { workspace = true }
+qwen4-35b = { workspace = true }
+shared = { workspace = true }

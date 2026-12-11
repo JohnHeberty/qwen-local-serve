@@ -1,0 +1,14 @@
+[project]
+name = "qwen4-35b"
+version = "0.1.0"
+description = "Deploy Qwen4-35B-A3B (vLLM >= 0.36, MTP nativo, TP=2)"
+readme = "README.md"
+authors = [
+    { name = "John Heberty", email = "john.7heberty@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.11.31,<0.12.0"]
+build-backend = "uv_build"
