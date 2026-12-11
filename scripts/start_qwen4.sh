@@ -1,44 +1,36 @@
 #!/usr/bin/env bash
-# Boot do Qwen4-35B-A3B no vLLM (>= 0.36.0) — MTP nativo, TP=2, Ampere sm_86.
+# Boot do Qwen4-35B-A3B com o stack HyperQwen (syv-ai): vLLM 0.35 nightly + 55 patches, 1x RTX 3090.
 #
 # Uso:
-#   set -a; source env-examples/2xGPU/qwen4-35b-mtp-tp2/.env; set +a
-#   scripts/start_qwen4.sh
+#   scripts/start_qwen4.sh              # MODE=mtp (1 usuario), defaults do modo (4k ctx, 2 seqs), LOW_RAM
+#   MODE=conc scripts/start_qwen4.sh    # throughput, 96 seqs x 2k
+#   MODE=dflash scripts/start_qwen4.sh  # codigo/edicao (precisa do drafter de 0.8 GB)
 #
-# NAO roda em producao sem parar o modelo atual (porta/servidor em conflito).
+# Nao usar junto com a producao 3.8: as duas querem a GPU.
 set -euo pipefail
 
-: "${TARGET_MODEL:?defina TARGET_MODEL (ex.: models/Qwen4-35B-A3B-int4-AutoRound)}"
-: "${SERVED_NAME:=qwen4-35b}"
-: "${HOST:=0.0.0.0}"
+HYPERQWEN=${HYPERQWEN:-/root/qwen-assets/engines/qwen38-27b-rtx3090}
+VENV=${VENV:-/root/qwen-assets/engines/venv-qwen4}
+MODEL=${MODEL:-/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen}
+
+: "${MODE:=mtp}"
 : "${PORT:=18020}"
-: "${MAX_MODEL_LEN:=200000}"
-: "${GPU_MEMORY_UTILIZATION:=0.90}"
-: "${MAX_NUM_SEQS:=16}"
-: "${MAX_NUM_BATCHED_TOKENS:=8192}"
-: "${KV_CACHE_DTYPE:=auto}"
-: "${INDEXER_KV_DTYPE:=bf16}"
-: "${DEFAULT_CHAT_TEMPLATE_KWARGS:={\"enable_thinking\":true,\"reasoning_effort\":\"medium\",\"preserve_thinking\":false}}"
-: "${GENERATION_CONFIG:={\"temperature\":0.6,\"top_p\":0.95,\"top_k\":20,\"min_p\":0.0,\"repetition_penalty\":1.0}}"
+# MML/SEQS/KVM: sem valor, vale o default do proprio modo (mtp: 4096 / 2 / 700 MB), validado na 3090 de 24 GB.
+# O "coding agents" do README (MML=32768 SEQS=4 KVM=1600000000) deu OOM no warm-up aqui (2026-12-11);
+# suba aos poucos, ex.: MML=16384 KVM=1000000000.
+: "${LOW_RAM:=1}"        # tabela n-gram lida do disco: host de 16 GB
 
-VLLM_BIN="${VLLM_BIN:-vllm}"
+[ -f "$MODEL/config.json" ] || { echo "checkpoint ausente em $MODEL" >&2; exit 2; }
+[ -x "$VENV/bin/python" ] || { echo "venv ausente em $VENV: bash qwen4/install.sh" >&2; exit 2; }
 
-# Ampere sm_86: nvfp4 de KV e fp8 no indexer NAO compilam (Issue #71952) — auto/bf16.
-# MTP nativo substitui o DFlash2: 3 drafts/step, ~2.25-2.4 acceptance.
-exec "$VLLM_BIN" serve "$TARGET_MODEL" \
-  --served-model-name "$SERVED_NAME" \
-  --host "$HOST" \
-  --port "$PORT" \
-  --tensor-parallel-size 2 \
-  --max-model-len "$MAX_MODEL_LEN" \
-  --gpu-memory-utilization "$GPU_MEMORY_UTILIZATION" \
-  --max-num-seqs "$MAX_NUM_SEQS" \
-  --max-num-batched-tokens "$MAX_NUM_BATCHED_TOKENS" \
-  --kv-cache-dtype "$KV_CACHE_DTYPE" \
-  --attention-config.indexer_kv_dtype "$INDEXER_KV_DTYPE" \
-  --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
-  --default-chat-template-kwargs "$DEFAULT_CHAT_TEMPLATE_KWARGS" \
-  --override-generation-config "$GENERATION_CONFIG" \
-  --enable-chunked-prefill \
-  --enable-auto-tool-choice \
-  --reasoning-effort-map '{"high":"xhigh","max":"xhigh","minimal":"low"}'
+# O nvcc do sistema e o 12.8 (sem --compress-mode nem cuda_runtime.h): usa o toolchain CUDA 13 do venv e um
+# libcudart.so (o wheel so traz .so.13) para o FlashInfer compilar o modulo de sampling no 1o boot.
+CU13="$VENV/lib/python3.12/site-packages/nvidia/cu13"
+CUDA_LIBS="$(dirname "$HYPERQWEN")/cuda-libs"
+mkdir -p "$CUDA_LIBS" && ln -sf "$CU13/lib/libcudart.so.13" "$CUDA_LIBS/libcudart.so"
+
+args=(MODE="$MODE" PORT="$PORT" LOW_RAM="$LOW_RAM" MODEL="$MODEL" VENV="$VENV"
+      CUDA_HOME="$CU13" LIBRARY_PATH="$CUDA_LIBS:$CU13/lib" PATH="$CU13/bin:$PATH")
+for v in MML SEQS KVM; do [ -n "${!v:-}" ] && args+=("$v=${!v}"); done
+
+exec env "${args[@]}" bash "$HYPERQWEN/qwen4/serve.sh" "$@"
