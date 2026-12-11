@@ -8,7 +8,7 @@ WorkingDirectory=/root/qwen4-35b
 EnvironmentFile=/root/qwen4-35b/.env
 ExecStart=/usr/bin/env CUDA_VISIBLE_DEVICES=1 \
     MODEL=/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen-Vision \
-    PORT=18021 MODE=conc MML=142080 SEQS=1 KVM=1800000000 WARMUP=0 HQ_LM_SCREEN=0 \
+    PORT=18021 MODE=conc MML=142080 SEQS=2 KVM=1800000000 WARMUP=0 HQ_LM_SCREEN=0 \
     /bin/bash /root/qwen4-35b/scripts/start_qwen4.sh \
     --no-language-model-only --served-model-name qwen4 qwen4-vision \
     --limit-mm-per-prompt '{"image":4,"video":0}' \
