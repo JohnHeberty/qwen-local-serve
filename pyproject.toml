@@ -1,0 +1,11 @@
+[project]
+name = "qwen-local-serve"
+version = "0.1.0"
+description = "Servir Qwen localmente via vLLM (API OpenAI-compatível)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["uv>=0.4.0"]
+build-backend = "uv.build"

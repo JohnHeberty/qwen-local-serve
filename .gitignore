@@ -1,0 +1,31 @@
+# uv
+.venv/
+uv.lock.bak
+
+# Credenciais — nunca versionar
+.env
+.env.local
+env.bk
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+
+# Logs e temporários
+*.log
+logs/
+temp/
+
+# Modelos (dezenas de GB)
+data/models/
+models/
