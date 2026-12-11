@@ -1,0 +1,14 @@
+[Unit]
+Description=Roteamento Qwen4 por modalidade (porta 18022)
+After=qwen4-35b.service qwen4-vision.service
+
+[Service]
+Type=simple
+WorkingDirectory=/root/qwen4-35b
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/root/qwen-assets/engines/venv-qwen4/bin/python -m uvicorn     qwen4_router:app --app-dir /root/qwen4-35b/scripts --host 0.0.0.0 --port 18022
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
