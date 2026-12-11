@@ -27,7 +27,7 @@ systemd unit e venv continuam válidos pelo caminho antigo).
 |---|---|---|
 | `/root/qwen3` | `qwen3.8-vllm` | **Produção** — Qwen3.8-27B + DFlash2, vLLM 0.33, TP=2 |
 | `/root/qwen4-35b` | `qwen4-35b-vllm` | Qwen4-35B-A3B, vLLM >=0.36, MTP nativo, TP=2 (não iniciado) |
-| *(GitHub)* | `main` | Template uv limpo (`pyproject.toml`, `.python-version`) |
+| `/root/qwen-main` | `main` | Workspace uv (`src/qwen38-27b`, `src/qwen4-35b`, `src/shared`) — só código |
 
 ## Compatibilidade de caminhos
 
