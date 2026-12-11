@@ -49,10 +49,11 @@
             "name": "Qwen4-35B-A3B Vision (vLLM)",
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {
-                "baseURL": "http://127.0.0.1:18021/v1"
+                "baseURL": "http://100.102.127.47:18022/v1"
             },
             "models": {
                 "qwen4-vision": {
+                    "modelID": "qwen4",
                     "name": "Qwen4-35B-A3B Vision",
                     "limit": {
                         "context": 24576,

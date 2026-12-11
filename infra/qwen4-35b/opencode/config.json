@@ -13,7 +13,7 @@
             "name": "Qwen4-35B-A3B com visão (vLLM)",
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {
-                "baseURL": "http://192.168.1.139:18021/v1"
+                "baseURL": "http://100.102.127.47:18022/v1"
             },
             "models": {
                 "qwen4": {
