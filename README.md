@@ -1,64 +1,32 @@
-# Qwen3.8-27B — servidor local de inferência
+# Qwen4-35B-A3B — servidor local de inferência
 
-Stack de produção: **vLLM TP=2 + AutoRound W4A16 (lm_head INT8) + DFlash2** em 2× RTX 3090 (48 GB VRAM),
-expondo uma API compatível com OpenAI na porta 18020.
+Servidor **vLLM** (0.35 nightly + 55 patches do [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen), diretório
+`qwen4/`) para o **Qwen4-35B-A3B** (MoE, 3B ativos) com decodificação especulativa **MTP**, em **uma** RTX 3090,
+API compatível com OpenAI em `http://localhost:18020/v1` (modelo `qwen4`).
 
-- Modelo: `qwen3.8-27b` — denso 27B, híbrido Gated DeltaNet + Atenção
-- Engine: vLLM **0.33.0** (fork em `qwen38-27b-rtx3090/`, 61 patches aplicados: série de 57 + 4 do
-  KVarN) + modelo draft `syvai/Qwen3.8-27B-DFlash2-W4A16` (7 drafts paralelos), alvo
-  `dbirks/Qwen3.8-27B-W4A16-AutoRound` (variante base, lm_head INT8 — a `-fast` INT4 travou mais em
-  loop no A/B de 2026-11-19; ver CLAUDE.md)
-- Contexto: **142k** (`max_model_len=142080`, via `DFLASH_MAX_LEN` no `.env`), ~15,6 GB VRAM por GPU
-  (pool de KV 5,52 GiB/GPU com `GPU_UTIL=0.62`)
-- Medido em 2026-11-19 (vLLM 0.33.0, lm_head INT8, `presence_penalty` 1.0): **~136 tok/s** (código),
-  ~62 tok/s (narrativo), 600 tokens de saída em prompt curto ([scripts/bench_tps.py](scripts/bench_tps.py))
-- Raciocínio: thinking ligado, effort `medium`, `preserve_thinking` desligado
-- Tool calling: validado (`--tool-call-parser qwen3_coder` + `--tool-strict-level parameter`;
-  OpenCode/LiteLLM apontam para :18020)
+Branch irmã do `qwen3.8-vllm` (produção do Qwen3.8-27B): mesma porta e mesma GPU, então **só um sobe por vez**
+(os units têm `Conflicts=`). Estrutura de pastas e assets: [LAYOUT.md](LAYOUT.md).
 
-## Execução
-
+## Uso
 ```bash
-systemctl start qwen38-27b        # unidade systemd, habilitada na inicialização
-# ou
-bash qwen38-27b-rtx3090/single-user/start_qwen.sh  # primeiro plano
+make setup           # .env -> venv (qwen4/install.sh) -> checkpoint (41 GB) -> service
+make start           # para o qwen38-27b (Conflicts=) e sobe o qwen4-35b
+make status / logs / doctor / test
 ```
+Config em `.env` (exemplo: [env-examples/1xGPU-qwen4-35b-mtp/.env.example](env-examples/1xGPU-qwen4-35b-mtp/.env.example)):
+`MODE=mtp`, `MML=142080 SEQS=1 KVM=2000000000 LOOKUP=0` (mesmo contexto do 3.8).
 
-- Perfil: clone em `qwen38-27b-rtx3090/` (start_qwen.sh + variáveis de ambiente)
-- Unidade: `infra/qwen38-27b.service` (instalada como `qwen38-27b.service`)
-- Logs: `data/logs/qwen38-27b.log`
+Clientes (OpenCode, LiteLLM, OpenClaude, OpenClaw, Continue, Twinny): [infra/](infra/), todos com o modelo `qwen4`.
 
-Notas:
-- A primeira inicialização leva ~1,5 min (torch.compile + captura de cudagraph das duas GPUs).
-- Sem WebUI. Visão: desligada por `--language-model-only`, mas o 0.33 traz o patch
-  `vision-tower-cpu-offload` (`VISION_OFFLOAD`), então deixou de ser impossível neste stack.
-- O contexto efetivo é 142080, definido por `DFLASH_MAX_LEN` no `.env`. Isso **sobrescreve** o
-  default de 65536 do modo `CTX=fast` (bf16 KV), que é o modo em uso. A nota antiga de que
-  "96k é o teto" está superada.
+## Medido
+- Defaults do modo (4096 de contexto, 2 sequências): **200–250 tok/s** (2026-12-11, ~400 tokens).
+- **Contexto 142080 não foi validado ainda.** O upstream mede `MML=163840 SEQS=1 KVM=2200000000 LOOKUP=0`
+  (`qwen4/docs/long-contexts.md`). O ajuste `MML=32768 SEQS=4 KVM=1600000000` deu OOM no warm-up nesta 3090.
+  Se o 142080 der OOM, desça (`MML=65536 KVM=900000000`) e registre aqui.
 
-## `arquived/` — a era do llama.cpp
-
-O engine anterior, **llama.cpp (b10502)** com GGUF Q4_K_XL e decodificação especulativa MTP,
-foi arquivado em 2026-08-19 porque era **lento comparado ao stack vLLM**:
-
-| Engine | 1 cliente | 2 clientes (combinado) | Contexto | Visão | WebUI |
-|---|---|---|---|---|---|
-| llama.cpp b10502 (arquivado) | ~56-58 tok/s | ~71-74 tok/s | 2×256k | nativa (mmproj) | sim |
-| vLLM 0.33 + DFlash2 (atual) | ~67-133 tok/s | 2 curtos concorrentes | 142k | possível (VISION_OFFLOAD) | não |
-
-O setup do llama.cpp foi extensivamente ajustado antes de ser aposentado: construção de
-CUDA-graphs (+3,8% sobre a construção anterior), varredura MTP (n=2, p_min=0.5 → 82,9% de
-aceitação), split de 2 slots entre GPUs com `TENSOR_SPLIT`, visão offloadada para CPU,
-métricas Prometheus, e um benchmark completo em `docs/llama-cpp-b10502-benchmark.md`.
-
-Tudo dessa era está preservado em `arquived/` (versionado neste repositório, exceto
-dezenas de GB de GGUFs, logs e segredos `.env`, que ficam no `.gitignore`):
-
-- `.env` + `Makefile` + `scripts/start-server.sh` + `tests/` — o pipeline do llama.cpp
-- `data/models/` — checkpoints GGUF (Q6_K_XL, UD-Q4_K_XL, Q5_K_M, mmproj)
-- `infra/llama-server/` — unidades systemd + watchdog do servidor antigo
-- `env-examples/` — perfis `.env.example` por modelo (Ornith, Qwen3.6, Qwen3.8)
-- `llama-cpp-grammar-patches.patch`, `docs/`, benchmarks e resultados da varredura MTP
-
-Para restaurar o stack antigo, mova o conteúdo de volta para a raiz do repositório e reconstrua:
-`make setup && make start` (o Makefile está em `arquived/`).
+## Diferenças para o 3.8
+- Sem LoRA `opencode-adapted` (treinado no 3.8); o OpenCode usa `vllm/qwen4` com thinking ligado.
+- O patch local do 3.8 (teto de thinking `QWEN_DEFAULT_THINKING_BUDGET`, `repetition_detection`) e o
+  `presence_penalty=1.0` do servidor **não existem** aqui: o Qwen4 roda com os defaults do card
+  (temperature 1.0, top_k 20, top_p 0.95).
+- 1 GPU (a GPU 1 fica livre), sem TP.

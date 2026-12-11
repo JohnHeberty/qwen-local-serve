@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# OpenClaude -> Qwen3.8-27B local  (perfil do PowerShell, Windows)
+# OpenClaude -> Qwen4-35B-A3B local  (perfil do PowerShell, Windows)
 # ---------------------------------------------------------------------------
 # Objetivo: digitar apenas `openclaude` e ter o bypassPermissions DISPONIVEL
 # no ciclo do Shift+Tab, sem comecar nele.

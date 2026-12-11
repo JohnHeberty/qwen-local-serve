@@ -1,13 +1,13 @@
 model_list:
-  - model_name: qwen3.8-27b
+  - model_name: qwen4
     litellm_params:
-      model: openai/qwen3.8-27b
+      model: openai/qwen4
       api_base: http://localhost:18020/v1
       api_key: "vllm-local"
       max_tokens: 32000
     model_info:
-      # Qwen3.8-27B AutoRound+DFlash2 (vLLM 0.33 TP=2, max_model_len 142080),
-      # ~15,6GB/GPU, sem visão (--language-model-only).
+      # Qwen4-35B-A3B MTP (vLLM 0.35, 1x RTX 3090, max_model_len 142080),
+      # sem visão (--language-model-only).
       # O servidor já aplica presence_penalty 1.0, teto de thinking e alarme de
       # repetição por default; o loop-guard abaixo só pega tool_calls.
       mode: chat

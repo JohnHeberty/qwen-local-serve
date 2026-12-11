@@ -1,4 +1,4 @@
-# OpenClaude → Qwen3.8-27B local
+# OpenClaude → Qwen4-35B-A3B local
 
 Config do [OpenClaude](https://github.com/Twigpine/openclaude) (CLI de coding agent,
 `npm i -g @gitlawb/openclaude`) apontando para o servidor vLLM deste repo em
@@ -24,10 +24,10 @@ O OpenClaude **não lê `.env` do projeto automaticamente**. Duas formas:
 
 ```bash
 # 1) arquivo de env explícito (recomendado — não suja o ambiente)
-openclaude --provider-env-file /root/qwen3/infra/openclaude/openclaude.env
+openclaude --provider-env-file /root/qwen4-35b/infra/openclaude/openclaude.env
 
 # 2) exportando antes de chamar
-set -a; . /root/qwen3/infra/openclaude/openclaude.env; set +a
+set -a; . /root/qwen4-35b/infra/openclaude/openclaude.env; set +a
 openclaude
 ```
 
@@ -142,7 +142,7 @@ openclaude --allowed-tools "Bash(git:*)" "Bash(ls:*)" "Bash(cat:*)" Edit
 
 **Três dos sete níveis de effort do OpenClaude quebram este servidor.**
 O `/effort` do OpenClaude oferece `low medium high xhigh max ultracode auto`, mas o chat
-template do Qwen3.8 só conhece `xhigh|medium|low`. Testado valor por valor contra o
+template do Qwen3.8 (3.8) só conhece `xhigh|medium|low`. Testado valor por valor contra o
 servidor em 2026-10-15:
 
 | `/effort` | servidor | raciocínio medido |

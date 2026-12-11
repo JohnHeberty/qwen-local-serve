@@ -1,31 +1,31 @@
 {
     "$schema": "https://opencode.ai/config.json",
     "lsp": true,
-    "model": "vllm/opencode-adapted",
-    "small_model": "vllm/opencode-adapted",
+    "model": "vllm/qwen4",
+    "small_model": "vllm/qwen4",
     "default_agent": "orchestrator",
     "provider": {
         "vllm": {
             "npm": "@ai-sdk/openai-compatible",
-            "name": "Qwen3.8-27B (vLLM TP=2, 130k)",
+            "name": "Qwen4-35B-A3B (vLLM 1x3090, 140k)",
             "options": {
                 "baseURL": "http://192.168.1.139:18020/v1"
             },
             "models": {
-                "opencode-adapted": {
-                    "name": "OpenCode-adapted (LoRA, sem thinking)",
+                "qwen4": {
+                    "name": "Qwen4-35B-A3B (thinking)",
                     "limit": {
                         "context": 140000,
                         "output": 16384
                     },
                     "tool_call": true,
-                    "reasoning": false,
+                    "reasoning": true,
                     "options": {
-                        "temperature": 0.8,
-                        "top_p": 1.0,
-                        "presence_penalty": 0.0,
+                        "temperature": 1.0,
+                        "top_p": 0.95,
+                        "top_k": 20,
                         "chat_template_kwargs": {
-                            "enable_thinking": false
+                            "enable_thinking": true
                         }
                     }
                 }

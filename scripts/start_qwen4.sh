@@ -15,9 +15,11 @@ MODEL=${MODEL:-/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen}
 
 : "${MODE:=mtp}"
 : "${PORT:=18020}"
-# MML/SEQS/KVM: sem valor, vale o default do proprio modo (mtp: 4096 / 2 / 700 MB), validado na 3090 de 24 GB.
-# O "coding agents" do README (MML=32768 SEQS=4 KVM=1600000000) deu OOM no warm-up aqui (2026-12-11);
-# suba aos poucos, ex.: MML=16384 KVM=1000000000.
+# MML/SEQS/KVM/LOOKUP: sem valor, vale o default do proprio modo (mtp: 4096 / 2 / 700 MB), validado na 3090.
+# O "coding agents" do README (MML=32768 SEQS=4 KVM=1600000000) deu OOM no warm-up aqui (2026-12-11).
+# Contexto longo (docs/long-contexts.md do upstream): MML=163840 SEQS=1 KVM=2200000000 LOOKUP=0 (12,2 KB/token).
+# O .env (systemd) pede o mesmo contexto do 3.8: MML=142080 SEQS=1 KVM=2000000000 LOOKUP=0.
+: "${HOST:=0.0.0.0}"    # o serve.sh do upstream fixa 127.0.0.1; o ultimo --host vence
 : "${LOW_RAM:=1}"        # tabela n-gram lida do disco: host de 16 GB
 
 [ -f "$MODEL/config.json" ] || { echo "checkpoint ausente em $MODEL" >&2; exit 2; }
@@ -31,6 +33,6 @@ mkdir -p "$CUDA_LIBS" && ln -sf "$CU13/lib/libcudart.so.13" "$CUDA_LIBS/libcudar
 
 args=(MODE="$MODE" PORT="$PORT" LOW_RAM="$LOW_RAM" MODEL="$MODEL" VENV="$VENV"
       CUDA_HOME="$CU13" LIBRARY_PATH="$CUDA_LIBS:$CU13/lib" PATH="$CU13/bin:$PATH")
-for v in MML SEQS KVM; do [ -n "${!v:-}" ] && args+=("$v=${!v}"); done
+for v in MML SEQS KVM LOOKUP; do [ -n "${!v:-}" ] && args+=("$v=${!v}"); done
 
-exec env "${args[@]}" bash "$HYPERQWEN/qwen4/serve.sh" "$@"
+exec env "${args[@]}" bash "$HYPERQWEN/qwen4/serve.sh" --host "$HOST" "$@"

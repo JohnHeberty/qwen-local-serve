@@ -3,10 +3,10 @@
     "defaults": {
       "workspace": "/root/.openclaw/workspace",
       "model": {
-        "primary": "vllm/qwen3.8-27b"
+        "primary": "vllm/qwen4"
       },
       "models": {
-        "vllm/qwen3.8-27b": {}
+        "vllm/qwen4": {}
       },
       "experimental": {
         "localModelLean": true
@@ -53,8 +53,8 @@
         "timeoutSeconds": 900,
         "models": [
           {
-            "id": "qwen3.8-27b",
-            "name": "Qwen3.8-27B LAN (vLLM)",
+            "id": "qwen4",
+            "name": "Qwen4-35B-A3B LAN (vLLM)",
             "reasoning": true,
             "input": [
               "text"
