@@ -37,7 +37,7 @@ uv sync
 
 | Branch | Papel |
 |---|---|
-| `main` | este workspace (código, sem pesos) |
+| `main` | este workspace (código, sem pesos) — worktree em `/root/qwen-main` |
 | `qwen3.8-vllm` | infra de produção do Qwen3.8-27B (Makefile, systemd, envs, scripts) |
 | `qwen4-35b-vllm` | infra do Qwen4-35B-A3B (env example + launcher, ainda não iniciado) |
 
