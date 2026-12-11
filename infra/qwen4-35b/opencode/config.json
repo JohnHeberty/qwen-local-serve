@@ -2,13 +2,17 @@
     "$schema": "https://opencode.ai/config.json",
     "lsp": true,
     "model": "vllm/qwen4",
-    "small_model": "vllm/qwen4",
-    "default_agent": "orchestrator",
-    "provider": {
+    "agents": {
+        "title": {
+            "model": "vllm/qwen4"
+        }
+    },
+    "default_agent": "build",
+    "providers": {
         "vllm": {
-            "npm": "@ai-sdk/openai-compatible",
             "name": "Qwen4-35B-A3B MTP (vLLM)",
-            "options": {
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
                 "baseURL": "http://192.168.1.139:18020/v1"
             },
             "models": {
@@ -18,9 +22,19 @@
                         "context": 132000,
                         "output": 16384
                     },
-                    "tool_call": true,
-                    "reasoning": true,
-                    "options": {
+                    "capabilities": {
+                        "input": [
+                            "text"
+                        ],
+                        "output": [
+                            "text"
+                        ],
+                        "tools": true,
+                        "reasoning": {
+                            "supported": true
+                        }
+                    },
+                    "body": {
                         "temperature": 1.0,
                         "top_p": 0.95,
                         "top_k": 20,
@@ -30,14 +44,49 @@
                     }
                 }
             }
+        },
+        "vllm-vision": {
+            "name": "Qwen4-35B-A3B Vision (vLLM)",
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
+                "baseURL": "http://127.0.0.1:18021/v1"
+            },
+            "models": {
+                "qwen4-vision": {
+                    "name": "Qwen4-35B-A3B Vision",
+                    "limit": {
+                        "context": 24576,
+                        "output": 2048
+                    },
+                    "capabilities": {
+                        "input": [
+                            "text",
+                            "image"
+                        ],
+                        "output": [
+                            "text"
+                        ],
+                        "tools": true,
+                        "reasoning": {
+                            "supported": true
+                        }
+                    },
+                    "body": {
+                        "chat_template_kwargs": {
+                            "enable_thinking": false
+                        }
+                    }
+                }
+            }
         }
     },
-    "plugin": [
+    "plugins": [
+        "superpowers@git+https://github.com/obra/superpowers.git"
     ],
     "compaction": {
         "auto": true,
         "prune": true,
-        "reserved": 8192
+        "buffer": "6%"
     },
     "watcher": {
         "ignore": [
@@ -67,39 +116,45 @@
         ]
     },
     "mcp": {
-        "context7": {
-            "type": "remote",
-            "url": "https://mcp.context7.com/mcp",
-            "enabled": true,
-            "timeout": 30000
-        },
-        "playwright": {
-            "type": "local",
-            "command": [
-                "npx",
-                "-y",
-                "@playwright/mcp@latest",
-                "--headless"
-            ],
-            "enabled": true,
-            "timeout": 120000
+        "servers": {
+            "context7": {
+                "type": "remote",
+                "url": "https://mcp.context7.com/mcp",
+                "timeout": {
+                    "startup": 30000,
+                    "catalog": 30000,
+                    "execution": 30000
+                }
+            },
+            "playwright": {
+                "type": "local",
+                "command": [
+                    "npx",
+                    "-y",
+                    "@playwright/mcp@latest",
+                    "--headless",
+                    "--browser",
+                    "chromium"
+                ],
+                "timeout": {
+                    "startup": 120000,
+                    "catalog": 120000,
+                    "execution": 120000
+                }
+            }
         }
     },
     "instructions": [
         "AGENTS.md"
     ],
-    "permission": {
-        "read": "allow",
-        "edit": "allow",
-        "bash": "allow",
-        "glob": "allow",
-        "grep": "allow",
-        "list": "allow",
-        "todowrite": "allow",
-        "lsp": "allow",
-        "task": "allow",
-        "doom_loop": "allow",
-        "question": "allow",
-        "external_directory": "allow"
-    }
+    "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
+    ]
 }
