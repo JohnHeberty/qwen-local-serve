@@ -63,3 +63,9 @@ lora/opencode2/node_modules/
 lora/.venv-tools/
 lora/results/
 lora/logs/
+
+# Pesos de modelo / engines — vivem em /root/qwen-assets (fora do repo)
+models/
+engines/
+*.safetensors
+*.gguf
