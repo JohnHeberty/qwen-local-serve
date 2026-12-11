@@ -2,6 +2,8 @@
 Description=vLLM Qwen3.8-27B single-user DFlash2 (porta 18020)
 After=network-online.target
 Wants=network-online.target
+# Mesma porta e mesma GPU do Qwen4: iniciar um para o outro.
+Conflicts=qwen4-35b.service
 
 [Service]
 Type=simple

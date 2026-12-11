@@ -25,6 +25,16 @@ o upstream clonado é em inglês. Mantenha o idioma existente ao editar um dado 
 > Documentação antiga mencionando `make build-llama-server`, `MODEL_FILE`, `CACHE_TYPE_K`,
 > `REASONING_BUDGET`, `env-examples/` ou a porta 8080 está obsoleta. Material antigo em [arquived/](arquived/).
 
+**ATENÇÃO (2026-12-11) — clone do upstream em dois checkouts.** O upstream foi reorganizado (conteúdo antigo em
+`qwen3.8/`, pin do vLLM 0.34) e o launcher novo passa flags que o vLLM 0.33 do venv recusa
+(`unrecognized arguments: --disable-extensible-kv-cache`). Por isso `/root/qwen3/qwen38-27b-rtx3090` é um symlink para
+`/root/qwen-assets/engines/qwen38-27b-rtx3090-0.33`, um **worktree git do commit `3d6c954`** (layout antigo, com
+`venv` e `models` por symlink para o clone novo). O clone novo (`.../qwen38-27b-rtx3090`) é usado só pelo Qwen4
+(`/root/qwen4-35b`). Para migrar o 3.8 ao layout novo é preciso um venv 0.34 (~10 GB). Os pesos do 3.8 (base INT8 +
+drafter) foram rebaixados em 2026-12-11 (sem `setup-quant`, que requantizaria o lm_head para INT4). O `bench/api_smoke.py`
+citado abaixo não existe mais; o `make start` para o `qwen4-35b.service` (`Conflicts=`) se estiver no ar.
+Medido após a volta (2026-12-11, `scripts/bench_tps.py`): 119 tok/s código, 51 narrativo (referência 11/2026: 135/61).
+
 ## Comandos
 
 Tudo é dirigido pelo `Makefile` (`make help` para a lista completa). Variáveis vêm de [.env](.env),
