@@ -10,10 +10,10 @@
     "default_agent": "build",
     "providers": {
         "vllm": {
-            "name": "Qwen4-35B-A3B MTP (vLLM)",
+            "name": "Qwen4-35B-A3B com visão (vLLM)",
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {
-                "baseURL": "http://192.168.1.139:18020/v1"
+                "baseURL": "http://192.168.1.139:18021/v1"
             },
             "models": {
                 "qwen4": {
@@ -21,42 +21,6 @@
                     "limit": {
                         "context": 132000,
                         "output": 16384
-                    },
-                    "capabilities": {
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ],
-                        "tools": true,
-                        "reasoning": {
-                            "supported": true
-                        }
-                    },
-                    "body": {
-                        "temperature": 1.0,
-                        "top_p": 0.95,
-                        "top_k": 20,
-                        "chat_template_kwargs": {
-                            "enable_thinking": true
-                        }
-                    }
-                }
-            }
-        },
-        "vllm-vision": {
-            "name": "Qwen4-35B-A3B Vision (vLLM)",
-            "package": "@opencode/ai/providers/openai-compatible",
-            "settings": {
-                "baseURL": "http://127.0.0.1:18021/v1"
-            },
-            "models": {
-                "qwen4-vision": {
-                    "name": "Qwen4-35B-A3B Vision",
-                    "limit": {
-                        "context": 24576,
-                        "output": 2048
                     },
                     "capabilities": {
                         "input": [
@@ -72,8 +36,11 @@
                         }
                     },
                     "body": {
+                        "temperature": 1.0,
+                        "top_p": 0.95,
+                        "top_k": 20,
                         "chat_template_kwargs": {
-                            "enable_thinking": false
+                            "enable_thinking": true
                         }
                     }
                 }
