@@ -72,3 +72,7 @@ engines/
 
 # Estado runtime do vllm-playground (muda a cada start; era o que sujava o worktree)
 data/vllm-playground/instances.json
+
+# Clones externos movidos p/ /root/qwen-assets/engines (symlinks no worktree)
+qwen38-27b-rtx3090
+gpu-unlock

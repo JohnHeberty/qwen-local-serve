@@ -12,8 +12,14 @@ Tudo que é pesado e compartilhado vive fora do git, em `/root/qwen-assets/`.
     Qwen3.8-27B-DFlash2-W4A16/
     Qwen3.8-27B-W4A16-AutoRound-fast/
     Qwen4-35B-A3B-int4-AutoRound/     # futuro
-  # engines/  (futuro: clone vLLM + venv, hoje ainda em /root/qwen3/qwen38-27b-rtx3090)
+  engines/
+    qwen38-27b-rtx3090/       # clone vLLM (syv-ai) + venv 9.6G — produção usa via symlink
+    gpu-unlock/               # clone Zagitta (estudo, sem referências)
 ```
+
+Nenhum clone externo fica dentro do worktree: `qwen38-27b-rtx3090` é um symlink
+para `/root/qwen-assets/engines/qwen38-27b-rtx3090` (o `.env`, Makefile,
+systemd unit e venv continuam válidos pelo caminho antigo).
 
 ## Worktrees (1 branch = 1 diretório)
 
