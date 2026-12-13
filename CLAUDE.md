@@ -21,6 +21,9 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
 ## Pegadinhas já vistas
 - `MML=32768 SEQS=4 KVM=1600000000` (README do upstream) deu OOM no warm-up nesta 3090. Contexto longo: `SEQS=1`,
   `LOOKUP=0` (`qwen4/docs/long-contexts.md`). **142080 ainda não validado.**
+- **`SEQS=2` validado (2026-12-12):** com `MML=142080 KVM=2000000000 LOOKUP=0` sobe sem OOM e atende 2 clientes de texto em
+  paralelo (`Running: 2 reqs` no log); `SEQS=1` enfileirava os demais. Os 2 dividem o pool de KV (~160k tokens no total) e a
+  GPU 0 fica em ~23,9 de 24,5 GB — se aparecer OOM com duas sessões longas, volte a `SEQS=1` ou baixe `MML`/`KVM`.
 - O HF devolve 429 para downloads sem token: use `HF_TOKEN` ou baixe arquivo a arquivo.
 - O LoRA `opencode-adapted` não se aplica (é do 3.8).
 
