@@ -24,6 +24,10 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
 - **`SEQS=2` validado (2026-12-12):** com `MML=142080 KVM=2000000000 LOOKUP=0` sobe sem OOM e atende 2 clientes de texto em
   paralelo (`Running: 2 reqs` no log); `SEQS=1` enfileirava os demais. Os 2 dividem o pool de KV (~160k tokens no total) e a
   GPU 0 fica em ~23,9 de 24,5 GB — se aparecer OOM com duas sessões longas, volte a `SEQS=1` ou baixe `MML`/`KVM`.
+- **Prompt cache (`PREFIX_CACHE=1`, 2026-12-13):** o upstream sobe com `--no-enable-prefix-caching`; o `start_qwen4.sh` acrescenta
+  `--enable-prefix-caching` (o último flag vence). Fica na VRAM, dentro do pool de KV, não na RAM. Pool 158.722 → 150.313 tokens (-5%,
+  ainda 1,06x o contexto de 142k). Medido: prompt de 9,4k tokens 13,7 s na 1ª vez, 0,17 s repetido. Só reaproveita o *prompt*, não a
+  resposta. Com 2 sessões longas ao mesmo tempo o pool enche (KV 60-90%, houve preempção) e o cache é despejado.
 - O HF devolve 429 para downloads sem token: use `HF_TOKEN` ou baixe arquivo a arquivo.
 - O LoRA `opencode-adapted` não se aplica (é do 3.8).
 

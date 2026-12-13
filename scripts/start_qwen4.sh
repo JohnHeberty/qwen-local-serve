@@ -35,4 +35,9 @@ args=(MODE="$MODE" PORT="$PORT" LOW_RAM="$LOW_RAM" MODEL="$MODEL" VENV="$VENV"
       CUDA_HOME="$CU13" LIBRARY_PATH="$CUDA_LIBS:$CU13/lib" PATH="$CU13/bin:$PATH")
 for v in MML SEQS KVM LOOKUP; do [ -n "${!v:-}" ] && args+=("$v=${!v}"); done
 
-exec env "${args[@]}" bash "$HYPERQWEN/qwen4/serve.sh" --host "$HOST" "$@"
+# Prompt cache (prefix caching): o serve.sh do upstream liga --no-enable-prefix-caching; o ultimo flag vence.
+# So vale em MODE=mtp/dflash (MODE=conc recusa). Custa ~10-18% do pool de KV; reaproveita o prompt, nao a resposta.
+extra=()
+[ "${PREFIX_CACHE:-0}" = 1 ] && extra+=(--enable-prefix-caching)
+
+exec env "${args[@]}" bash "$HYPERQWEN/qwen4/serve.sh" --host "$HOST" "${extra[@]}" "$@"
