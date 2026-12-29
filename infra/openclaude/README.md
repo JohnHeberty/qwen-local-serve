@@ -184,7 +184,7 @@ ignora o valor, mas o cliente exige a variável presente.
 
 ## Contexto e saída
 
-- Servidor: `max_model_len=142080`
+- Servidor: `max_model_len=135168`
 - Declarado aqui: `contextWindow: 132000`, `maxOutputTokens: 32768`
 
 O `contextWindow` fica **abaixo** do servidor de propósito (132000): o cliente compacta

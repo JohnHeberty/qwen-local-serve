@@ -14,15 +14,17 @@ make start           # para o qwen38-27b (Conflicts=) e sobe o qwen4-35b
 make status / logs / doctor / test
 ```
 Config em `.env` (exemplo: [env-examples/1xGPU-qwen4-35b-mtp/.env.example](env-examples/1xGPU-qwen4-35b-mtp/.env.example)):
-`MODE=mtp`, `MML=142080 SEQS=1 KVM=2000000000 LOOKUP=0` (mesmo contexto do 3.8).
+`MODE=mtp`, `MML=135168 SEQS=2 KVM=1820000000 LOOKUP=0`, com visão (`Qwen4-35B-A3B-HyperQwen-Vision`) no mesmo processo.
 
 Clientes (OpenCode, LiteLLM, OpenClaude, OpenClaw, Continue, Twinny): [infra/](infra/), todos com o modelo `qwen4`.
 
 ## Medido
 - Defaults do modo (4096 de contexto, 2 sequências): **200–250 tok/s** (2026-12-11, ~400 tokens).
-- **Contexto 142080 não foi validado ainda.** O upstream mede `MML=163840 SEQS=1 KVM=2200000000 LOOKUP=0`
-  (`qwen4/docs/long-contexts.md`). O ajuste `MML=32768 SEQS=4 KVM=1600000000` deu OOM no warm-up nesta 3090.
-  Se o 142080 der OOM, desça (`MML=65536 KVM=900000000`) e registre aqui.
+- **Texto + visão em 1 GPU (2026-12-29):** `MML=135168 SEQS=2 KVM=1820000000 LOOKUP=0` com visão no mesmo
+  processo (modelo `Qwen4-35B-A3B-HyperQwen-Vision`, `HQ_LM_SCREEN=0`). Boot ok, pool de KV 136.105 tokens
+  (1,01x o contexto), GPU 0 em ~24,05 GB, GPU 1 livre (0 MB). Texto ~195 tok/s (MTP), prompt repetido de 2,4k
+  tokens 0,53 s -> 0,11 s (prefix cache 35,5%), visão ok. Sem `HQ_LM_SCREEN=0` ou com `KVM=1900000000` o
+  warm-up/MTP estoura a VRAM.
 
 ## Diferenças para o 3.8
 - Sem LoRA `opencode-adapted` (treinado no 3.8); o OpenCode usa `vllm/qwen4` com thinking ligado.

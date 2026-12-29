@@ -6,8 +6,8 @@ model_list:
       api_key: "vllm-local"
       max_tokens: 32000
     model_info:
-      # Qwen4-35B-A3B MTP (vLLM 0.35, 1x RTX 3090, max_model_len 142080),
-      # sem visão (--language-model-only).
+      # Qwen4-35B-A3B MTP (vLLM 0.35, 1x RTX 3090, max_model_len 135168),
+      # texto + visão (Qwen4-35B-A3B-HyperQwen-Vision na GPU 0).
       # O servidor já aplica presence_penalty 1.0, teto de thinking e alarme de
       # repetição por default; o loop-guard abaixo só pega tool_calls.
       mode: chat
@@ -16,7 +16,7 @@ model_list:
       max_output_tokens: 32000
       supports_function_calling: true
       supports_tool_choice: true
-      supports_vision: false
+      supports_vision: true
 
 litellm_settings:
   drop_params: true

@@ -12,7 +12,7 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
 - **Mesma porta e mesma GPU do 3.8:** `systemctl start qwen4-35b` para o `qwen38-27b` (`Conflicts=`). Confira
   `make doctor` antes de assumir qual modelo está no ar.
 - **Nada pesado no worktree.** Engine (`/root/qwen-assets/engines/qwen38-27b-rtx3090`, clone novo do upstream),
-  venv (`.../venv-qwen4`) e pesos (`/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen`) ficam fora do git.
+  venv (`.../venv-qwen4`) e pesos (`/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen-Vision`) ficam fora do git.
 - Fonte da verdade da config de runtime: `.env` (gitignored; modelo em `env-examples/1xGPU-qwen4-35b-mtp/.env.example`).
   `scripts/start_qwen4.sh` traduz o `.env` para o `qwen4/serve.sh` do upstream (que tem defaults próprios por `MODE`).
 - O `nvcc` do sistema é o 12.8: o FlashInfer precisa do CUDA 13 do venv + `libcudart.so` (o script já cuida).
@@ -20,7 +20,13 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
 
 ## Pegadinhas já vistas
 - `MML=32768 SEQS=4 KVM=1600000000` (README do upstream) deu OOM no warm-up nesta 3090. Contexto longo: `SEQS=1`,
-  `LOOKUP=0` (`qwen4/docs/long-contexts.md`). **142080 ainda não validado.**
+  `LOOKUP=0` (`qwen4/docs/long-contexts.md`).
+- **Instância única texto+visão (2026-12-29):** `MODE=mtp MML=135168 SEQS=2 KVM=1820000000 LOOKUP=0`,
+  modelo `Qwen4-35B-A3B-HyperQwen-Vision`, `HQ_LM_SCREEN=0` e flags de visão no `qwen4-35b.service`.
+  Sobe sem OOM, pool 136.105 tokens (1,01x de 135.168), GPU 0 ~24,05 GB e GPU 1 livre (0 MB).
+  Medido: texto ~195 tok/s (MTP), cache de prompt 2,4k 0,53 s -> 0,11 s, imagem ok. `KVM>=1900000000`
+  ou `HQ_LM_SCREEN=1` estoura a VRAM no warm-up/MTP (o `--enforce-eager` sobe mas cai para ~20 tok/s,
+  não usar). Os units `qwen4-vision.service` e `qwen4-router.service` foram removidos.
 - **`SEQS=2` validado (2026-12-12):** com `MML=142080 KVM=2000000000 LOOKUP=0` sobe sem OOM e atende 2 clientes de texto em
   paralelo (`Running: 2 reqs` no log); `SEQS=1` enfileirava os demais. Os 2 dividem o pool de KV (~160k tokens no total) e a
   GPU 0 fica em ~23,9 de 24,5 GB — se aparecer OOM com duas sessões longas, volte a `SEQS=1` ou baixe `MML`/`KVM`.
