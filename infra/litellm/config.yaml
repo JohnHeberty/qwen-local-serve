@@ -4,16 +4,16 @@ model_list:
       model: openai/qwen4
       api_base: http://localhost:18020/v1
       api_key: "vllm-local"
-      max_tokens: 32000
+      max_tokens: 32768
     model_info:
-      # Qwen4-35B-A3B MTP (vLLM 0.35, 1x RTX 3090, max_model_len 135168),
-      # texto + visão (Qwen4-35B-A3B-HyperQwen-Vision na GPU 0).
+      # Qwen4-35B-A3B MTP (vLLM 0.35, TP=2 em 2x RTX 3090, max_model_len 262144),
+      # texto + visão (Qwen4-35B-A3B-HyperQwen-Vision); 5 slots de 256k.
       # O servidor já aplica presence_penalty 1.0, teto de thinking e alarme de
       # repetição por default; o loop-guard abaixo só pega tool_calls.
       mode: chat
-      context_window: 132000
-      max_input_tokens: 120000
-      max_output_tokens: 32000
+      context_window: 262144
+      max_input_tokens: 229376
+      max_output_tokens: 32768
       supports_function_calling: true
       supports_tool_choice: true
       supports_vision: true

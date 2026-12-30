@@ -18,6 +18,8 @@ ExecStart=/usr/bin/env CUDA_VISIBLE_DEVICES=0,1 \
     --limit-mm-per-prompt '{"image":4,"video":0}' \
     --mm-processor-kwargs '{"max_pixels":802816}' \
     --skip-mm-profiling
+# Aquece o ple-ngram no page cache em background depois do /health (libera o cache dos pesos antes).
+ExecStartPost=/bin/bash -c '/root/qwen4-35b/scripts/prewarm_ngram.sh >> /root/qwen4-35b/data/logs/qwen4-35b.log 2>&1 &'
 Environment=HQ_LM_SCREEN=0
 EnvironmentFile=/root/qwen4-35b/.env
 Restart=on-failure

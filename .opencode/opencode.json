@@ -19,8 +19,8 @@
                 "qwen4": {
                     "name": "Qwen4-35B-A3B (thinking)",
                     "limit": {
-                        "context": 140000,
-                        "output": 16384
+                        "context": 262144,
+                        "output": 32768
                     },
                     "capabilities": {
                         "input": [
@@ -39,6 +39,7 @@
                         "temperature": 1.0,
                         "top_p": 0.95,
                         "top_k": 20,
+                        "thinking_token_budget": 16384,
                         "chat_template_kwargs": {
                             "enable_thinking": true
                         }
@@ -53,7 +54,7 @@
     "compaction": {
         "auto": true,
         "prune": true,
-        "buffer": "6%"
+        "buffer": "16%"
     },
     "watcher": {
         "ignore": [

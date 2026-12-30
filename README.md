@@ -14,20 +14,24 @@ make start           # para o qwen38-27b (Conflicts=) e sobe o qwen4-35b
 make status / logs / doctor / test
 ```
 Config em `.env` (exemplo: [env-examples/1xGPU-qwen4-35b-mtp/.env.example](env-examples/1xGPU-qwen4-35b-mtp/.env.example)):
-`MODE=mtp`, `--tensor-parallel-size 2`, `MML=135168 SEQS=10 KVM=9000000000 LOOKUP=0`, `LOW_RAM=1`,
+`MODE=mtp`, `--tensor-parallel-size 2`, `MML=262144 SEQS=5 KVM=9200000000 LOOKUP=0`, `LOW_RAM=1`,
 com visão (`Qwen4-35B-A3B-HyperQwen-Vision`) no mesmo processo; GPU 1 limitada a 180 W.
 
 Clientes (OpenCode, LiteLLM, OpenClaude, OpenClaw, Continue, Twinny): [infra/](infra/), todos com o modelo `qwen4`.
 
 ## Medido
 - Defaults do modo (4096 de contexto, 2 sequências): **200–250 tok/s** (2026-12-11, ~400 tokens).
-- **TP=2 texto + visão (2026-12-29):** `MODE=mtp MML=135168 SEQS=10 KVM=9000000000 LOOKUP=0 LOW_RAM=1`
-  com `--tensor-parallel-size 2` e `HQ_LM_SCREEN=0`. Pesos 10,53 GiB/GPU, KV 8,38 GiB/GPU (18 GB total),
-  pool **1.299.674 tokens = 9,62x** o contexto de 135.168 (~**9 slots cheios de 132k** com prefix cache).
-  GPU 0 ~23,7 GB (350 W) e GPU 1 ~23,7 GB (180 W). Medido: texto single ~132 tok/s (MTP), 8 streams curtos
-  372 tok/s agregados, prompt repetido 2,4k 1,51 s -> 0,17 s, visão ok (prefix/MM cache ativos).
-  `LOW_RAM=0` num host de 40 GB sofreu oom-kill no boot (tabela pinada de 32 GiB); o arquivo n-gram de 20 GiB
-  fica no page cache com `LOW_RAM=1`. `--enforce-eager` derruba para ~20 tok/s, não usar.
+- **TP=2 texto + visão 256k (2026-12-30):** `MODE=mtp MML=262144 SEQS=5 KVM=9200000000 LOOKUP=0 LOW_RAM=1`
+  com `--tensor-parallel-size 2` e `HQ_LM_SCREEN=0`. Pesos 10,53 GiB/GPU, KV 8,57 GiB/GPU,
+  pool **1.385.478 tokens = 5,29x** o contexto de 262.144 (**5 slots cheios de 256k**).
+  GPU 0 ~22,7 GB (350 W) e GPU 1 ~22,7 GB (180 W), ~1,4 GiB livres/GPU. Medido: texto single ~145 tok/s (MTP),
+  5 streams curtos ~336 tok/s agregados, visão ok, 5 requisições simultâneas de ~260k completaram sem OOM
+  (prefill serializado ~86 s cada, 433 s no total). `thinking_token_budget` funciona (1024 -> 662 reasoning);
+  servidor aceita saída de 20k tokens (sem teto interno de 16k — o teto era do cliente).
+  `prewarm_ngram.sh` (ExecStartPost) aquece o `ple-ngram` (19,07 GiB) no page cache após o `/health`:
+  libera o cache dos pesos e mantém ~99% do n-gram residente (single 136 -> 147 tok/s).
+  `LOW_RAM=0` num host de 40 GB sofreu oom-kill no boot (tabela pinada de 32 GiB); com `LOW_RAM=1` o arquivo
+  n-gram fica no page cache. `--enforce-eager` derruba para ~20 tok/s, não usar.
 
 ## Diferenças para o 3.8
 - Sem LoRA `opencode-adapted` (treinado no 3.8); o OpenCode usa `vllm/qwen4` com thinking ligado.

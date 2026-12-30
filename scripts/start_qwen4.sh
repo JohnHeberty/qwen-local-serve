@@ -18,7 +18,7 @@ MODEL=${MODEL:-/root/qwen-assets/models/Qwen4-35B-A3B-HyperQwen}
 # MML/SEQS/KVM/LOOKUP: sem valor, vale o default do proprio modo (mtp: 4096 / 2 / 700 MB), validado na 3090.
 # O "coding agents" do README (MML=32768 SEQS=4 KVM=1600000000) deu OOM no warm-up aqui (2026-12-11).
 # Contexto longo (docs/long-contexts.md do upstream): MML=163840 SEQS=1 KVM=2200000000 LOOKUP=0 (12,2 KB/token).
-# O .env (systemd) pede contexto 132k em TP=2: MML=135168 SEQS=10 KVM=9000000000 LOOKUP=0 LOW_RAM=1 (com visao).
+# O .env (systemd) pede contexto 256k em TP=2: MML=262144 SEQS=5 KVM=9200000000 LOOKUP=0 LOW_RAM=1 (com visao).
 : "${HOST:=0.0.0.0}"    # o serve.sh do upstream fixa 127.0.0.1; o ultimo --host vence
 : "${LOW_RAM:=1}"        # tabela n-gram lida do disco: host de 16 GB
 
