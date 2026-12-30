@@ -29,7 +29,7 @@ Clientes (OpenCode, LiteLLM, OpenClaude, OpenClaw, Continue, Twinny): [infra/](i
   (prefill serializado ~86 s cada, 433 s no total). `thinking_token_budget` funciona (1024 -> 662 reasoning);
   servidor aceita saída de 20k tokens (sem teto interno de 16k — o teto era do cliente).
   `prewarm_ngram.sh` (ExecStartPost) aquece o `ple-ngram` (19,07 GiB) no page cache após o `/health`:
-  libera o cache dos pesos e mantém ~99% do n-gram residente (single 136 -> 147 tok/s).
+  libera o cache dos pesos e mantém 100% do n-gram residente (19,07 GiB; ~99% em host de 32 GiB) (single 136 -> 147 tok/s).
   `LOW_RAM=0` num host de 40 GB sofreu oom-kill no boot (tabela pinada de 32 GiB); com `LOW_RAM=1` o arquivo
   n-gram fica no page cache. `--enforce-eager` derruba para ~20 tok/s, não usar.
 

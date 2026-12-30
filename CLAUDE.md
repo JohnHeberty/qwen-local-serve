@@ -27,7 +27,7 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
   tokens = 5,29x de 262.144 (**5 slots cheios de 256k**; 6 cheios não cabem na VRAM).
   Medido: texto single ~145 tok/s, 5 streams ~336 tok/s agregados, visão ok, 5x260k simultâneos ok (prefill
   serializado ~86 s cada, 433 s no total). `prewarm_ngram.sh` via `ExecStartPost` libera o cache dos pesos e
-  mantém ~99% do `ple-ngram` (19,07 GiB) no page cache após o `/health` (single 136 -> 147 tok/s).
+  mantém 100% do `ple-ngram` (19,07 GiB; ~99% em host de 32 GiB) no page cache após o `/health` (single 136 -> 147 tok/s).
   Clientes: OpenCode `context=262144 output=32768`, `thinking_token_budget=16384`, `compaction.buffer=16%`;
   LiteLLM `context_window=262144 max_input_tokens=229376 max_output_tokens=32768`; OpenClaw `maxTokens=32768`.
   O teto de 16k que batia era do OpenCode, não do servidor (aceita 20k+ sem flag).

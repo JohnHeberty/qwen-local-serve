@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prewarm the n-gram table into the Linux page cache after the server is healthy.
 # LOW_RAM=1 reads ple-ngram.safetensors on demand; keeping it in page cache removes most of the disk cost.
+# Skipped when LOW_RAM=0 (the expanded table is pinned in RAM by the workers).
 # Never fails the service: logs status and exits 0.
 set -u
 
@@ -10,6 +11,12 @@ WAIT_SECS=${WAIT_SECS:-600}
 LOG_PREFIX="prewarm-ngram"
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') ${LOG_PREFIX}: $*"; }
+
+# Com LOW_RAM=0 a tabela n-gram fica pinada na RAM do processo; prewarm do arquivo e desnecessario.
+if [ "${LOW_RAM:-1}" = "0" ]; then
+    log "LOW_RAM=0 (tabela pinada na RAM); prewarm dispensado"
+    exit 0
+fi
 
 if [ ! -r "$NGRAM_FILE" ]; then
     log "arquivo ausente/ilegivel: $NGRAM_FILE (ignorado)"
