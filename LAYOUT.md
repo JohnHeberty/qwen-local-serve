@@ -28,7 +28,7 @@ systemd unit e venv continuam válidos pelo caminho antigo).
 | Diretório | Branch | Papel |
 |---|---|---|
 | `/root/qwen3` | `qwen3.8-vllm` | Qwen3.8-27B + DFlash2 + LoRA opencode-adapted, vLLM 0.33, TP=2 (`qwen38-27b.service`) |
-| `/root/qwen4-35b` | `qwen4-35b-vllm` | Qwen4-35B-A3B, vLLM 0.35 nightly, MTP, 1 GPU (`qwen4-35b.service`; Conflicts com o 3.8) |
+| `/root/qwen4-35b` | `qwen4-35b-vllm` | Qwen4-35B-A3B, vLLM 0.35 nightly, MTP+visão, TP=2 (2 GPUs; `qwen4-35b.service`; Conflicts com o 3.8) |
 | `/root/qwen-main` | `main` | Workspace uv (`src/qwen38-27b`, `src/qwen4-35b`, `src/shared`) — só código |
 
 ## Compatibilidade de caminhos

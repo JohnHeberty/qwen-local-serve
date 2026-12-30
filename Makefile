@@ -3,7 +3,7 @@
 # Uso: make help
 #
 # Stack:
-#   - servidor: vLLM 0.35 + MTP, 1x RTX 3090, via systemd (qwen4-35b, porta 18020)
+#   - servidor: vLLM 0.35 + MTP, TP=2 em 2x RTX 3090, via systemd (qwen4-35b, porta 18020)
 #   - playground: container docker vllm-playground (UI em :7860, network host)
 #   - LiteLLM: proxy OpenAI em :4000 (docker compose em infra/litellm)
 ##############################################################################

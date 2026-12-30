@@ -4,7 +4,7 @@ Orientações para o Claude Code nesta branch (`qwen4-35b-vllm`, worktree `/root
 `Makefile`, `README.md`, `LAYOUT.md` e este arquivo; o upstream clonado é em inglês.
 
 ## O que é
-Servidor local do **Qwen4-35B-A3B** (vLLM 0.35 nightly + patches HyperQwen, MTP, 1x RTX 3090), porta **18020**,
+Servidor local do **Qwen4-35B-A3B** (vLLM 0.35 nightly + patches HyperQwen, MTP, TP=2 em 2x RTX 3090), porta **18020**,
 modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qwen3.8-vllm` (`/root/qwen3`); a
 `main` (`/root/qwen-main`) é só o workspace uv de código. Detalhes em [README.md](README.md) e [LAYOUT.md](LAYOUT.md).
 
@@ -21,12 +21,14 @@ modelo servido `qwen4`. O Qwen3.8-27B (produção histórica) vive na branch `qw
 ## Pegadinhas já vistas
 - `MML=32768 SEQS=4 KVM=1600000000` (README do upstream) deu OOM no warm-up nesta 3090. Contexto longo: `SEQS=1`,
   `LOOKUP=0` (`qwen4/docs/long-contexts.md`).
-- **Instância única texto+visão (2026-12-29):** `MODE=mtp MML=135168 SEQS=2 KVM=1820000000 LOOKUP=0`,
-  modelo `Qwen4-35B-A3B-HyperQwen-Vision`, `HQ_LM_SCREEN=0` e flags de visão no `qwen4-35b.service`.
-  Sobe sem OOM, pool 136.105 tokens (1,01x de 135.168), GPU 0 ~24,05 GB e GPU 1 livre (0 MB).
-  Medido: texto ~195 tok/s (MTP), cache de prompt 2,4k 0,53 s -> 0,11 s, imagem ok. `KVM>=1900000000`
-  ou `HQ_LM_SCREEN=1` estoura a VRAM no warm-up/MTP (o `--enforce-eager` sobe mas cai para ~20 tok/s,
-  não usar). Os units `qwen4-vision.service` e `qwen4-router.service` foram removidos.
+- **TP=2 texto+visão (2026-12-29):** `MODE=mtp MML=135168 SEQS=10 KVM=9000000000 LOOKUP=0 LOW_RAM=1`,
+  modelo `Qwen4-35B-A3B-HyperQwen-Vision`, `--tensor-parallel-size 2`, `HQ_LM_SCREEN=0` e flags de visão no
+  `qwen4-35b.service` (GPU 1 em 180 W, sem alterar). Pesos 10,53 GiB/GPU, KV 8,38 GiB/GPU, pool 1.299.674
+  tokens = 9,62x de 135.168 (~9 slots cheios de 132k com prefix cache; 10 cheios não cabem na VRAM).
+  Medido: texto single ~132 tok/s, 8 streams 372 tok/s agregados, cache 2,4k 1,51 s -> 0,17 s, visão ok.
+  `LOW_RAM=0` em host de 40 GB sofreu oom-kill no boot (tabela pinada 32 GiB; swap ficou 0 B); usar LOW_RAM=1.
+  `--enforce-eager` derruba para ~20 tok/s, não usar. Os units `qwen4-vision.service` e `qwen4-router.service`
+  foram removidos. (Histórico: instância única em 1 GPU com KVM=1,82e9 dava 136.105 tokens/1,01x e ~195 tok/s.)
 - **`SEQS=2` validado (2026-12-12):** com `MML=142080 KVM=2000000000 LOOKUP=0` sobe sem OOM e atende 2 clientes de texto em
   paralelo (`Running: 2 reqs` no log); `SEQS=1` enfileirava os demais. Os 2 dividem o pool de KV (~160k tokens no total) e a
   GPU 0 fica em ~23,9 de 24,5 GB — se aparecer OOM com duas sessões longas, volte a `SEQS=1` ou baixe `MML`/`KVM`.

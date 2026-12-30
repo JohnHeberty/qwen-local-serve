@@ -1,28 +1,29 @@
 # /etc/systemd/system/qwen4-35b.service
 [Unit]
-Description=vLLM Qwen4-35B-A3B (texto + visão, HyperQwen, 1x RTX 3090, porta 18020)
+Description=vLLM Qwen4-35B-A3B TP=2 (texto + visão, MTP, 2x RTX 3090, porta 18020)
 After=network-online.target
 Wants=network-online.target
-# Mesma porta e mesma GPU do 3.8: iniciar um para o outro.
+# Mesma porta/GPU 0 do 3.8 (TP=2 do 3.8 usa as duas): iniciar um para o outro.
 Conflicts=qwen38-27b.service
 
 [Service]
 Type=simple
 User=root
 WorkingDirectory=/root/qwen4-35b
-ExecStartPre=/bin/bash -c 'for i in $(seq 1 24); do used=$(/usr/bin/nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader,nounits); [ "$used" -lt 1000 ] && exit 0; sleep 5; done; exit 1'
-ExecStart=/bin/bash /root/qwen4-35b/scripts/start_qwen4.sh \
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 36); do a=$(/usr/bin/nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader,nounits); b=$(/usr/bin/nvidia-smi -i 1 --query-gpu=memory.used --format=csv,noheader,nounits); [ "$a" -lt 1000 ] && [ "$b" -lt 1000 ] && exit 0; sleep 5; done; exit 1'
+ExecStart=/usr/bin/env CUDA_VISIBLE_DEVICES=0,1 \
+    /bin/bash /root/qwen4-35b/scripts/start_qwen4.sh \
+    --tensor-parallel-size 2 \
     --no-language-model-only --served-model-name qwen4 qwen4-vision \
     --limit-mm-per-prompt '{"image":4,"video":0}' \
     --mm-processor-kwargs '{"max_pixels":802816}' \
     --skip-mm-profiling
 Environment=HQ_LM_SCREEN=0
 EnvironmentFile=/root/qwen4-35b/.env
-Restart=always
+Restart=on-failure
 RestartSec=20
 TimeoutStartSec=900
 TimeoutStopSec=45
-OOMPolicy=continue
 StandardOutput=append:/root/qwen4-35b/data/logs/qwen4-35b.log
 StandardError=append:/root/qwen4-35b/data/logs/qwen4-35b.log
 
